@@ -1,0 +1,16 @@
+name: Deploy to Google Cloud Run staging
+
+on:
+  push:
+    branches:
+      - staging
+  pull_request:
+    branches:
+      - staging
+  workflow_dispatch:
+
+env:
+  PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+  REGION: us-central1
+  SERVICE_NAME: healthlink
+  IMAGE_NAME: gcr.io/${{ secrets.GCP_PROJECT_ID }}/healthlink
