@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     chunk_overlap: int = 50
 
     # Database Configuration
-    database_url: str = "sqlite:///./data/healthlink.db"
+    database_url: str = ""
     db_echo: bool = False
 
     # API Configuration
