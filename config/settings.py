@@ -15,7 +15,8 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
-        extra="ignore"
+        extra="ignore",
+        env_ignore_empty=True,  # unset CI/Cloud Run vars arrive as "" — use defaults instead
     )
 
     # LLM Configuration (Gemini only - using langchain-google-genai)
