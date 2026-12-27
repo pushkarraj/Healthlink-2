@@ -111,6 +111,12 @@ jobs:
           docker push ${{ env.IMAGE_NAME }}:latest
 
       - name: Deploy to Cloud Run
+        # ponytail: secrets passed as plain env vars — visible in Cloud Run console/revisions;
+        # move to Secret Manager (--set-secrets) if anyone beyond the owner gets run.viewer.
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PINECONE_API_KEY: ${{ secrets.PINECONE_API_KEY }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
         run: |
           gcloud run deploy ${{ env.SERVICE_NAME }} \
             --image ${{ env.IMAGE_NAME }}:${{ github.sha }} \
@@ -123,8 +129,8 @@ jobs:
             --timeout 300 \
             --max-instances 10 \
             --min-instances 0 \
-            --set-env-vars "LOG_LEVEL=${{ vars.LOG_LEVEL }},LLM_MODEL_NAME=${{ vars.LLM_MODEL_NAME }},EMBEDDING_MODEL_NAME=${{ vars.EMBEDDING_MODEL_NAME }},PINECONE_ENVIRONMENT=${{ vars.PINECONE_ENVIRONMENT }},PINECONE_INDEX_NAME=${{ vars.PINECONE_INDEX_NAME }},DATABASE_URL=${{ vars.DATABASE_URL }},GCP_PROJECT_ID=${{ secrets.GCP_PROJECT_ID }},GCP_REGION=${{ vars.GCP_REGION }},CLOUD_RUN_SERVICE_NAME=${{ vars.CLOUD_RUN_SERVICE_NAME }}" \
-            --set-secrets "GEMINI_API_KEY=GEMINI_API_KEY:latest,PINECONE_API_KEY=PINECONE_API_KEY:latest,SECRET_KEY=SECRET_KEY:latest"
+            --set-env-vars "LOG_LEVEL=${{ vars.LOG_LEVEL }},LLM_MODEL_NAME=${{ vars.LLM_MODEL_NAME }},EMBEDDING_MODEL_NAME=${{ vars.EMBEDDING_MODEL_NAME }},PINECONE_ENVIRONMENT=${{ vars.PINECONE_ENVIRONMENT }},PINECONE_INDEX_NAME=${{ vars.PINECONE_INDEX_NAME }},DATABASE_URL=${{ vars.DATABASE_URL }},GCP_PROJECT_ID=${{ secrets.GCP_PROJECT_ID }},GCP_REGION=${{ vars.GCP_REGION }},CLOUD_RUN_SERVICE_NAME=${{ vars.CLOUD_RUN_SERVICE_NAME }},GEMINI_API_KEY=${GEMINI_API_KEY},PINECONE_API_KEY=${PINECONE_API_KEY},SECRET_KEY=${SECRET_KEY}" \
+            --clear-secrets
 
       - name: Get service URL
         run: |
